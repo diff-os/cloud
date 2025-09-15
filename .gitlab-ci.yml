@@ -1,0 +1,65 @@
+# Copyright (C) 2025 Simon Josefsson <simon@josefsson.org>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+container:
+  when: manual
+  image: debian:trixie-slim
+  interruptible: true
+  tags: [ saas-linux-medium-amd64 ]
+  stage: build
+  variables:
+    # https://discussion.fedoraproject.org/t/125528/7
+    # https://arnaudr.io/2025/03/24/build-container-images-with-buildahpodman-in-gitlab-ci/
+    NETAVARK_FW: iptables
+  before_script:
+  - apt-get update
+  - apt-get install -y buildah ca-certificates
+  script:
+  - echo "$CI_REGISTRY_PASSWORD" | buildah login --password-stdin -u "$CI_REGISTRY_USER" "$CI_REGISTRY"
+  - buildah build -t $CI_REGISTRY_IMAGE:$CI_JOB_NAME $CI_JOB_NAME
+  - buildah push $CI_REGISTRY_IMAGE:$CI_JOB_NAME
+  - buildah logout "$CI_REGISTRY"
+
+build:
+  tags: [ saas-linux-medium-amd64 ]
+  image: $CI_REGISTRY_IMAGE:container
+  stage: test
+  variables:
+  before_script:
+  - test "$RELEASE-$MACHINE" = "bookworm-riscv64" && exit 0
+  - time apt-get update -q 2>&1 | tail
+  - time apt-get install -qq -y libcap2-bin wget curl guestmount 2>&1 | tail
+  - |
+    case "$RELEASE" in
+      bookworm)  NRELEASE=12;;
+      trixie)    NRELEASE=13;;
+      *) echo "$0: unknown RELEASE: $RELEASE" >&2; exit 1;;
+    esac
+    export NRELEASE
+  script:
+  - time ./prepare.sh
+  - DAY=$(date +%Y%m%d)
+  - |
+    time curl --location --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+     --upload-file SHA256SUMS \
+     "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/cloud-images/$DAY/diffos-$NRELEASE-$CLOUDENV-$MACHINE.SHA256SUMS"
+    time curl --location --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+     --upload-file "diffos-$NRELEASE-$CLOUDENV-$MACHINE.qcow2" \
+     "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/cloud-images/$DAY/diffos-$NRELEASE-$CLOUDENV-$MACHINE.qcow2"
+  parallel:
+    matrix:
+      - MACHINE: [ amd64, arm64, ppc64el, riscv64 ]
+        RELEASE: [ bookworm, trixie ]
+        CLOUDENV: [ generic ]
