@@ -60,6 +60,7 @@ build:
      "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/cloud-images/$DAY/diffos-$NRELEASE-$CLOUDENV-$MACHINE.qcow2"
   - cat SHA256SUMS
   - sha256sum diffos-$NRELEASE-$CLOUDENV-$MACHINE.qcow2
+  - grep diffos-$NRELEASE-$CLOUDENV-$MACHINE.qcow2 SHA256SUMS | sha256sum -c
   parallel:
     matrix:
       - MACHINE: [ amd64, arm64, ppc64el, riscv64 ]

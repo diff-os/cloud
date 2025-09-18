@@ -113,7 +113,15 @@ rm -rfv /mnt/var/cache/apt/* /mnt/var/lib/apt/lists/*
 rm -fv /mnt/etc/resolv.conf
 mv -v /mnt/etc/resolv.conf- /mnt/etc/resolv.conf
 
-guestunmount /mnt
+env LIBGUESTFS_DEBUG=1 LIBGUESTFS_TRACE=1 \
+    guestunmount /mnt
+
+ps auxww
+# FIXME it seems guestunmount finishes before all background processes
+# stopped updating the file?!  Allow some time to hopefully let things
+# come to a still before using the file.
+sleep 30
+ps auxww
 
 mv -v "debian-$NRELEASE-$CLOUDENV-$MACHINE.qcow2" \
    "diffos-$NRELEASE-$CLOUDENV-$MACHINE.qcow2"
