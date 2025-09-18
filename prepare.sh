@@ -46,7 +46,7 @@ cd /mnt
 
 DIFFOSKEYRING="diffos-keyring_2025.08.05_all.deb"
 
-URL="http://deb.diffos.org/diffos/pool/main/d/diffos-keyring/$DIFFOSKEYRING"
+URL="http://deb.diffos.org/diffos/pool/$RELEASE/d/diffos-keyring/$DIFFOSKEYRING"
 wget -nv "$URL"
 echo "1050046210ed0959ac69ab71055b202762246e2a64c1ada60b7b08380791930f  $DIFFOSKEYRING" | sha256sum -c
 
