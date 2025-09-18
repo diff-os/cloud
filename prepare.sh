@@ -82,7 +82,31 @@ chroot /mnt apt-get update
 (cd /mnt/var/lib/apt/lists/ && grep '^Date:' *Release) | sed -e 's/^/# /'
 sha256sum /mnt/var/lib/apt/lists/* | tee -a SHA256SUMS
 
+# FIXME XXX Here is one limit of our approach of upgrading in-place:
+#
+# Reinstalling a package is not the same as installing it from
+# scratch, but let's try at least.
+#
+# Another problem is that if the Debian image ships a LATER version of
+# a package than in our archive, apt does not fail but just proceeds
+# with a warning message:
+#
+# + DEBIAN_FRONTEND=noninteractive apt-get reinstall -q -y base-files
+# Reading package lists...
+# Building dependency tree...
+# Reading state information...
+# Reinstallation of base-files is not possible, it cannot be downloaded.
+# 0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+#
+# In that case the package remains not reinstalled at all.
+
 chroot /mnt env DEBIAN_FRONTEND="noninteractive" apt-get reinstall -q -y base-files # XXX $(dpkg --get-selections | awk '{print $1}')
+
+# Sanity check if base-files was upgraded to our version.
+grep Diffos /mnt/etc/os-release
+
+# Re-install of base-files doesn't modify /etc/motd by default.
+cp -fv /mnt/usr/share/base-files/motd /mnt/etc/motd
 
 rm -rfv /mnt/var/cache/apt/* /mnt/var/lib/apt/lists/*
 
