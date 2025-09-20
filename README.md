@@ -16,6 +16,8 @@ for release images, which includes the following variants:
 - diffos-12-generic-amd64.qcow2
 - diffos-12-generic-arm64.qcow2
 - diffos-12-generic-ppc64el.qcow2
+- diffos-11-generic-amd64.qcow2
+- diffos-11-generic-arm64.qcow2
 
 ## Design
 

@@ -39,10 +39,13 @@ build:
   variables:
   before_script:
   - test "$RELEASE-$MACHINE" = "bookworm-riscv64" && exit 0
+  - test "$RELEASE-$MACHINE" = "bullseye-riscv64" && exit 0
+  - test "$RELEASE-$MACHINE" = "bullseye-ppc64el" && exit 0
   - time apt-get update -q 2>&1 | tail
   - time apt-get install -qq -y libcap2-bin wget curl guestmount 2>&1 | tail
   - |
     case "$RELEASE" in
+      bullseye)  NRELEASE=11;;
       bookworm)  NRELEASE=12;;
       trixie)    NRELEASE=13;;
       *) echo "$0: unknown RELEASE: $RELEASE" >&2; exit 1;;
@@ -64,5 +67,5 @@ build:
   parallel:
     matrix:
       - MACHINE: [ amd64, arm64, ppc64el, riscv64 ]
-        RELEASE: [ bookworm, trixie ]
+        RELEASE: [ bullseye, bookworm, trixie ]
         CLOUDENV: [ generic ]

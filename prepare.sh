@@ -32,9 +32,7 @@ wget -nv \
 
 grep "debian-$NRELEASE-$CLOUDENV-$MACHINE.qcow2" SHA512SUMS | tee /dev/stdout | sha512sum -c
 
-rm -f SHA256SUMS
-echo "# https://cloud.debian.org/images/cloud/$RELEASE/latest/debian-$NRELEASE-$CLOUDENV-$MACHINE.qcow2" | tee -a SHA256SUMS
-sha256sum "debian-$NRELEASE-$CLOUDENV-$MACHINE.qcow2" | tee -a SHA256SUMS
+sha256sum "debian-$NRELEASE-$CLOUDENV-$MACHINE.qcow2"
 
 env LIBGUESTFS_DEBUG=1 LIBGUESTFS_TRACE=1 \
     guestmount -a "debian-$NRELEASE-$CLOUDENV-$MACHINE.qcow2" -i /mnt
@@ -50,13 +48,13 @@ URL="http://deb.diffos.org/diffos/pool/$RELEASE/d/diffos-keyring/$DIFFOSKEYRING"
 wget -nv "$URL"
 echo "1050046210ed0959ac69ab71055b202762246e2a64c1ada60b7b08380791930f  $DIFFOSKEYRING" | sha256sum -c
 
-echo "# $URL" | tee -a SHA256SUMS
-sha256sum $DIFFOSKEYRING | tee -a SHA256SUMS
+sha256sum $DIFFOSKEYRING
 
 chroot /mnt /usr/bin/dpkg -i /$DIFFOSKEYRING
 rm -fv $DIFFOSKEYRING
 cd "$SAVEPWD"
 
+rm -fv /mnt/etc/apt/sources.list
 rm -fv /mnt/etc/apt/sources.list.d/debian.sources
 rm -fv /mnt/etc/apt/mirrors/debian.list
 rm -fv /mnt/etc/apt/mirrors/debian-security.list
@@ -77,10 +75,12 @@ EOF
 
 mv -v /mnt/etc/resolv.conf /mnt/etc/resolv.conf-
 cp -v /etc/resolv.conf /mnt/etc/resolv.conf
+
 chroot /mnt apt-get update
 
-(cd /mnt/var/lib/apt/lists/ && grep '^Date:' *Release) | sed -e 's/^/# /'
-sha256sum /mnt/var/lib/apt/lists/* | tee -a SHA256SUMS
+grep '^Date:' /mnt/var/lib/apt/lists/*Release
+sha256sum /mnt/var/lib/apt/lists/*Release*
+sha256sum /mnt/var/lib/apt/lists/*Package*
 
 # FIXME XXX Here is one limit of our approach of upgrading in-place:
 #
@@ -102,9 +102,6 @@ sha256sum /mnt/var/lib/apt/lists/* | tee -a SHA256SUMS
 
 chroot /mnt env DEBIAN_FRONTEND="noninteractive" apt-get reinstall -q -y base-files # XXX $(dpkg --get-selections | awk '{print $1}')
 
-# Sanity check if base-files was upgraded to our version.
-grep Diffos /mnt/etc/os-release
-
 # Re-install of base-files doesn't modify /etc/motd by default.
 cp -fv /mnt/usr/share/base-files/motd /mnt/etc/motd
 
@@ -113,19 +110,21 @@ rm -rfv /mnt/var/cache/apt/* /mnt/var/lib/apt/lists/*
 rm -fv /mnt/etc/resolv.conf
 mv -v /mnt/etc/resolv.conf- /mnt/etc/resolv.conf
 
-env LIBGUESTFS_DEBUG=1 LIBGUESTFS_TRACE=1 \
-    guestunmount /mnt
+guestunmount /mnt
 
-ps auxww
-# FIXME it seems guestunmount finishes before all background processes
+# FIXME it seems guestunmount exits before all background processes
 # stopped updating the file?!  Allow some time to hopefully let things
 # come to a still before using the file.
+
+ps auxww
+sha256sum "debian-$NRELEASE-$CLOUDENV-$MACHINE.qcow2"
 sleep 30
 ps auxww
 
 mv -v "debian-$NRELEASE-$CLOUDENV-$MACHINE.qcow2" \
    "diffos-$NRELEASE-$CLOUDENV-$MACHINE.qcow2"
 
-sha256sum "diffos-$NRELEASE-$CLOUDENV-$MACHINE.qcow2" | tee -a SHA256SUMS
+echo "# $CI_JOB_URL" > SHA256SUMS
+sha256sum "diffos-$NRELEASE-$CLOUDENV-$MACHINE.qcow2" >> SHA256SUMS
 
 exit 0
