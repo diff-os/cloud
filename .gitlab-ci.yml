@@ -1,4 +1,4 @@
-# Copyright (C) 2025 Simon Josefsson <simon@josefsson.org>
+# Copyright (C) 2025-2026 Simon Josefsson <simon@josefsson.org>
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU Affero General Public License as published by
@@ -14,7 +14,6 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 container:
-  when: manual
   image: debian:trixie-slim
   interruptible: true
   tags: [ saas-linux-medium-amd64 ]
@@ -48,6 +47,8 @@ build:
       bullseye)  NRELEASE=11;;
       bookworm)  NRELEASE=12;;
       trixie)    NRELEASE=13;;
+      forky)     NRELEASE=14;;
+      sid)       NRELEASE=sid;;
       *) echo "$0: unknown RELEASE: $RELEASE" >&2; exit 1;;
     esac
     export NRELEASE
