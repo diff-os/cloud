@@ -42,11 +42,11 @@ cat /mnt/etc/os-release
 SAVEPWD="$PWD"
 cd /mnt
 
-URL="https://deb.diffos.org/diffos/pool/$RELEASE/d/diffos-archive-keyring/diffos-archive-keyring_2025.09.20_all.deb"
+URL="https://deb.diffos.org/diffos/pool/$RELEASE/d/diffos-archive-keyring/diffos-archive-keyring_2026.05.03_all.deb"
 DIFFOSKEYRING=$(basename $URL)
 
 wget -nv "$URL"
-echo "82326a28c3d4d05772c930e529ea9614483c4de08d7020d273f8bdb5871946ac  $DIFFOSKEYRING" | sha256sum -c
+echo "3e02fdfd32135d3b62c5e287d8ca15c6f6396a07a89518129e6b1bc977606e8d  $DIFFOSKEYRING" | sha256sum -c
 
 sha256sum $DIFFOSKEYRING
 
