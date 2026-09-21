@@ -1,13 +1,16 @@
 # DiffOS Cloud Images
 
-This project create and publish Cloud Images for
-[DiffOS](https://www.diffos.org/).
+The [DiffOS Cloud Images](https://codeberg.org/DiffOS/cloud) project
+build and publish QCOW2 cloud images with `cloud-init`, for virtual
+machine orchestration via [libvirt](https://libvirt.org/) or on cloud
+providers.
 
 ## Supported images
 
 See the [package
-registry](https://gitlab.com/debdistutils/diffos/cloud/-/packages)
-for release images, which includes the following variants:
+registry](https://gitlab.com/debdistutils/diffos/cloud/-/packages) for
+release images, which includes weekly builds of the following
+variants:
 
 - diffos-13-generic-amd64.qcow2
 - diffos-13-generic-arm64.qcow2
@@ -18,6 +21,16 @@ for release images, which includes the following variants:
 - diffos-12-generic-ppc64el.qcow2
 - diffos-11-generic-amd64.qcow2
 - diffos-11-generic-arm64.qcow2
+
+## Usage
+
+```
+wget https://gitlab.com/api/v4/projects/74458072/packages/generic/cloud-images/20260921/diffos-13-generic-amd64.qcow2
+virt-customize -a diffos-13-generic-amd64.qcow2 --root-password password:MYPASSWD
+virt-install --name diffos --os-variant linux2024 --memory 8192 --disk diffos-13-generic-amd64.qcow2 --import
+virsh destroy diffos
+virsh undefine diffos
+```
 
 ## Design
 
