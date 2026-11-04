@@ -24,6 +24,7 @@ container:
     NETAVARK_FW: iptables
   before_script:
   - apt-get update
+  - apt-get dist-upgrade -y
   - apt-get install -y buildah ca-certificates
   script:
   - echo "$CI_REGISTRY_PASSWORD" | buildah login --password-stdin -u "$CI_REGISTRY_USER" "$CI_REGISTRY"
@@ -40,7 +41,8 @@ build:
   - test "$RELEASE-$MACHINE" = "bookworm-riscv64" && exit 0
   - test "$RELEASE-$MACHINE" = "bullseye-riscv64" && exit 0
   - test "$RELEASE-$MACHINE" = "bullseye-ppc64el" && exit 0
-  - time apt-get update -q 2>&1 | tail
+  - time apt-get update -q
+  - time apt-get dist-upgrade -y
   - time apt-get install -qq -y libcap2-bin wget curl guestmount 2>&1 | tail
   - |
     case "$RELEASE" in

@@ -1,4 +1,4 @@
-# Copyright (C) 2023-2025 Simon Josefsson <simon@josefsson.org>
+# Copyright (C) 2023-2026 Simon Josefsson <simon@josefsson.org>
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU Affero General Public License as published by
@@ -19,6 +19,7 @@ MAINTAINER Simon Josefsson <simon@josefsson.org>
 
 RUN df -h && \
     apt-get update -q && \
+    apt-get dist-upgrade -y && \
     apt-get install -q -y libcap2-bin wget curl guestmount && \
     df -h && \
     rm -rf /var/lib/apt/lists/* && \

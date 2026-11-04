@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# Copyright (C) 2023-2025 Simon Josefsson <simon@josefsson.org>
+# Copyright (C) 2023-2026 Simon Josefsson <simon@josefsson.org>
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU Affero General Public License as published by
@@ -81,6 +81,8 @@ chroot /mnt apt-get update
 grep '^Date:' /mnt/var/lib/apt/lists/*Release
 sha256sum /mnt/var/lib/apt/lists/*Release*
 sha256sum /mnt/var/lib/apt/lists/*Package*
+
+chroot /mnt apt-get dist-upgrade -y
 
 # FIXME XXX Here is one limit of our approach of upgrading in-place:
 #
